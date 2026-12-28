@@ -5,6 +5,12 @@ import csv
 from pathlib import Path
 import tomllib
 
+if __package__:
+    from . import eligibility, validation
+else:  # Support python src/replenishment.py
+    import eligibility
+    import validation
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -15,8 +21,7 @@ def read(name):
 
 def project(units, horizon, observed):
     """Round positive projected units to nearest, breaking ties upwards."""
-    if observed <= 0 or units < 0 or horizon < 0:
-        raise ValueError("Check sales and observation period")
+    validation.check_projection(units, horizon, observed)
     return (2 * units * horizon + observed) // (2 * observed)
 
 
@@ -24,11 +29,8 @@ def supply(rows, c):
     result = {}
     for row in rows:
         key = (row["style"], row["size"])
-        if key in result:
-            raise ValueError("Duplicate warehouse variant")
         physical = int(row["physical"])
-        if physical < 0:
-            raise ValueError("Negative warehouse stock")
+        validation.check_warehouse(key, physical, result)
         reserved = project(
             int(row["online_sales"]), c["online_days"], int(row["days_observed"])
         )
@@ -46,22 +48,7 @@ def propose(row, free, c):
         if sold == ""
         else max(0, project(int(sold), c["cover_days"], c["sales_days"]) - stock)
     )
-    gap = (
-        max(0, c["floor_units"] - stock)
-        if seen and row["core"] == "1" and stock >= 0
-        else 0
-    )
-    reasons = []
-    if row["restriction"]:
-        reasons.append(row["restriction"] + " block")
-    if float(row["margin_pct"]) < c["minimum_margin"]:
-        reasons.append("low margin")
-    if stock < 0:
-        reasons.append("check inventory")
-    if stock >= c["stock_cap"] and not gap:
-        reasons.append("stock cap")
-    if need == 0 and not gap:
-        reasons.append("demand covered")
+    gap, reasons = eligibility.assess(row, need, c)
     if reasons:
         return need, 0, " / ".join(reasons)
 
@@ -86,13 +73,11 @@ def plan(stores, warehouse, c):
     active = {(x["store"], x["style"]) for x in stores if int(x["sold"] or 0) > 0}
     keys = set()
     running = Counter()
-    approved = Counter()
     out = []
     for row in sorted(stores, key=lambda x: x["store"]):
         store, style, size = (row[k] for k in ("store", "style", "size"))
         key = (store, style, size)
-        if key in keys:
-            raise ValueError("Duplicate store variant")
+        validation.check_store(key, keys)
         keys.add(key)
         if (store, style) not in active:
             continue
@@ -102,9 +87,6 @@ def plan(stores, warehouse, c):
         # Keep rejected proposals in the running total for this variant.
         running[variant] += ask
         send = ask if running[variant] <= available else 0
-        approved[variant] += send
-        if approved[variant] > available:
-            raise ValueError("Supply exceeded")
         out.append(
             dict(
                 store=store,
@@ -119,6 +101,7 @@ def plan(stores, warehouse, c):
                 outcome="approve" if send else "hold" if ask else "exclude",
             )
         )
+    validation.check_allocations(out, free)
     return out
 
 

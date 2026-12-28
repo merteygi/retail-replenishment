@@ -74,6 +74,14 @@ The [sample CSV](examples/recommendations.csv) contains **15 decisions across th
 
 The script rejects duplicate store–variant and warehouse–variant records. It verifies that approved quantities stay within transferable stock for every variant. A missing warehouse record gives zero transferable units.
 
+## How the code is organised
+
+| Module | Responsibility |
+|---|---|
+| [replenishment.py](src/replenishment.py) | Project demand, reserve online stock, size each request and allocate shared inventory in store order. |
+| [eligibility.py](src/eligibility.py) | Apply margin, lifecycle and store restrictions. Decide when a minimum can override a covered need or stock cap. |
+| [validation.py](src/validation.py) | Check inputs and duplicate records, then independently reconcile approved transfers with supply before export. |
+
 ## Run the example
 
 From the repository root with Python 3.11 or later, run
