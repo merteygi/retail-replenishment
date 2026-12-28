@@ -1,0 +1,17 @@
+store,style,size,sold,on_hand,recent_record,core,margin_pct,restriction
+Alder,Tempo,S,,0,1,0,35,
+Alder,Tempo,M,6,0,1,0,35,
+Alder,Tempo,L,,0,1,0,35,
+Alder,Tempo,XL,,0,0,0,35,
+Brook,Tempo,S,,1,1,0,35,
+Brook,Tempo,M,4,0,1,0,35,
+Brook,Tempo,L,,0,1,0,35,size
+Cove,Tempo,M,2,0,1,0,35,
+Alder,Range,S,,0,1,1,35,
+Alder,Range,M,4,1,1,1,35,
+Brook,Range,M,4,1,1,1,10,
+Cove,Range,M,4,1,1,1,35,family
+Alder,Stride,M,16,0,1,0,35,
+Brook,Stride,M,2,1,1,0,35,
+Cove,Stride,M,8,1,1,0,35,lifecycle
+Alder,Quiet,S,,0,1,0,35,

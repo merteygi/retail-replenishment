@@ -1,0 +1,16 @@
+store,style,size,need,rule,ask,running,transferable,send,outcome
+Alder,Tempo,S,,adjacent size,1,1,4,1,approve
+Alder,Tempo,M,3,demand,3,3,4,3,approve
+Alder,Tempo,L,,adjacent size,1,1,3,1,approve
+Alder,Tempo,XL,,no recent record,0,0,3,0,exclude
+Alder,Range,S,,minimum stock,3,3,5,3,approve
+Alder,Range,M,1,minimum stock,2,2,5,2,approve
+Alder,Stride,M,8,reduced demand,4,4,7,4,approve
+Brook,Tempo,S,,stock present,0,1,4,0,exclude
+Brook,Tempo,M,2,demand,2,5,4,0,hold
+Brook,Tempo,L,,size block,0,1,3,0,exclude
+Brook,Range,M,1,low margin,0,2,5,0,exclude
+Brook,Stride,M,0,demand covered,0,4,7,0,exclude
+Cove,Tempo,M,1,demand,1,6,4,0,hold
+Cove,Range,M,1,family block,0,2,5,0,exclude
+Cove,Stride,M,3,lifecycle block,0,4,7,0,exclude

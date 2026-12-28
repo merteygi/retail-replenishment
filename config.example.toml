@@ -1,0 +1,8 @@
+# Illustrative settings in days, units and margin percentages
+sales_days = 28
+cover_days = 14
+online_days = 7
+minimum_margin = 18
+stock_cap = 5
+reduce_from = 6
+floor_units = 3
